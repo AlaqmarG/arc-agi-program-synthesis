@@ -1,6 +1,6 @@
 # ARC-AGI Program Synthesis
 
-A small pure-Python program synthesis searcher for ARC-AGI style grid puzzles. Given the training pairs of a task, it searches for a sequence of up to 3 grid operations (color change, rotate, mirror, scale, shift and a few others) that maps each input to its output, then checks that program on the test input. It compares BFS, greedy best-first search and A*.
+A small pure-Python program synthesis searcher for ARC-AGI style grid puzzles. Given the training pairs of a task, it searches for a sequence of up to 3 grid operations (color change, rotate, mirror, scale, shift and a few others) that maps each training input to its output, then checks that program on the test input. It compares BFS, greedy best-first search and A*.
 
 ## Run it
 
@@ -18,7 +18,7 @@ A full run takes roughly 5 to 9 minutes. It prints a `Solved` or `Failed` line p
 
 ## Results
 
-From a full `python index.py` run on 28 tasks in `benchmark/arc-agi_challenges.json` (CPython 3.13, Windows):
+From a full `python index.py` run on 28 tasks in `benchmark/arc-agi_challenges.json` (CPython 3.13):
 
 | Algorithm | Solved |
 |-----------|--------|
@@ -26,14 +26,14 @@ From a full `python index.py` run on 28 tasks in `benchmark/arc-agi_challenges.j
 | GBFS (Cell / Color / Meta) | 19 / 19 / 20 |
 | A* (Cell / Color / Meta) | 19 / 19 / 20 |
 
-Solve counts differ by about one task between runs because the order of operations is shuffled. The guided searches were faster than BFS in that run (average training time per task: BFS about 55 ms, GBFS Meta about 14 ms, A* Meta about 8.5 ms), but timings depend on the machine and I have not kept a log.
+Solve counts differ by about one task between runs because the order of operations is shuffled. The guided searches were faster than BFS in that run, but I did not keep a log of the machine or the timings, so none are listed here. `index.py` prints timings for your own machine.
 
 The bundled tasks are a simplified set in ARC-AGI JSON format: 28 tasks, grids from 1x1 to 7x7, 1 or 2 training pairs each. These numbers are not comparable to scores on the official ARC-AGI sets.
 
 ## How it works
 
-- `operations.py` builds candidate base operations from the first training pair of a task.
-- `search.py` sequences them into longer programs (`bfs` with `max_complexity=3`, `gbfs_search`, `a_star_search`) and `validate_program` checks a program against all training pairs.
+- `operations.py` builds candidate base operations from the first training pair only (its colors and grid sizes). It does not look at the other pairs.
+- `search.py` sequences them into longer programs (`bfs` with `max_complexity=3`, `gbfs_search`, `a_star_search`) and `validate_program` accepts a program only if it fits all training pairs.
 - `heuristics.py` has three heuristics: a cell mismatch sum with size penalties, a color/shape distance (`max` over training examples), and a meta heuristic that takes the max of the two.
 - `program.py` defines the programs and their costs. Costs can be changed in `Program.op_costs`.
 
@@ -46,6 +46,10 @@ Operations that are implemented: `ColorChange`, `Mirror`, `Rotate`, `SwapColors`
 - Some unsolved tasks are programs that fit the training pairs but fail on the test pair, so they are not all missing operations.
 - `op_costs` and `__str__` mention `ResizeIrregular`, `ColorMapMultiple` and `ScaleWithColorMap`, but they are not implemented or generated.
 - No tests.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md); security reports go through [SECURITY.md](SECURITY.md).
 
 ## Files
 
@@ -61,4 +65,4 @@ benchmark/      28 tasks and their solutions
 
 ## License
 
-MIT, see LICENSE. The task format comes from the ARC-AGI benchmark by François Chollet (https://arcprize.org/).
+Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The task format comes from the ARC-AGI benchmark by François Chollet (https://arcprize.org/).
